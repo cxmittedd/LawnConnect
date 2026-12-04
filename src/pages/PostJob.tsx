@@ -612,7 +612,8 @@ const handleProceedToPayment = async (e: React.FormEvent) => {
         .from('autopay_schedules')
         .select('id, location')
         .eq('customer_id', user!.id)
-        .eq('active', true);
+        .eq('active', true)
+        .or('ezeepay_status.is.null,ezeepay_status.eq.active');
       if ((existing || []).some((s) => normalize(s.location) === normalize(location))) {
         toast.error('You already have autopay set up for this address');
         setShowAutopayOffer(false);

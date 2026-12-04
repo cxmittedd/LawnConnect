@@ -101,7 +101,8 @@ serve(async (req) => {
         .from("autopay_schedules")
         .select("id, location")
         .eq("customer_id", user.id)
-        .eq("active", true);
+        .eq("active", true)
+        .or("ezeepay_status.is.null,ezeepay_status.eq.active");
 
       if ((existing ?? []).some((s: { location: string }) => normalize(s.location) === normalize(quote.location))) {
         return json({ success: false, error: "You already have autopay set up for this address" }, 400);

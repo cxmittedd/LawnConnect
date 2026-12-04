@@ -232,7 +232,8 @@ export default function Autopay() {
       .from('autopay_schedules')
       .select('id, location, parish')
       .eq('customer_id', user!.id)
-      .eq('active', true);
+      .eq('active', true)
+        .or('ezeepay_status.is.null,ezeepay_status.eq.active');
     const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
     const duplicate = (existing || []).find(
       (s) => normalize(s.location) === normalize(jobLocation)
