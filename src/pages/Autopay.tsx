@@ -670,8 +670,8 @@ export default function Autopay() {
                         )}
                       </div>
                       <div className="flex flex-col items-end gap-1">
-                        <Badge variant={s.active ? 'default' : 'secondary'}>
-                          {s.active ? 'Active' : 'Paused'}
+                        <Badge variant={s.active && s.ezeepay_status !== 'pending' ? 'default' : 'secondary'}>
+                          {s.ezeepay_status === 'pending' ? 'Card not set up' : s.active ? 'Active' : 'Paused'}
                         </Badge>
                         {s.ezeepay_subscription_id && (
                           <Badge variant="outline" className="text-xs">

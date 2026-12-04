@@ -31,7 +31,8 @@ export default function AdminSubscribers() {
 
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<any | null>(null);
-  const active = data?.filter((s) => s.active).length ?? 0;
+  const isLive = (s: any) => s.active && s.ezeepay_status === 'active';
+  const active = data?.filter(isLive).length ?? 0;
   const nameOf = (p: any) => (p ? p.full_name || [p.first_name, p.last_name].filter(Boolean).join(' ') : '');
   const q = search.trim().toLowerCase();
   const rows = (data ?? []).filter((s: any) =>
@@ -101,10 +102,10 @@ export default function AdminSubscribers() {
                         <TableCell className="min-w-[160px]">{s.title}<div className="text-xs text-muted-foreground">{s.lawn_size}</div></TableCell>
                         <TableCell>{s.custom_price != null ? `J$${Number(s.custom_price).toLocaleString()}` : 'Standard'}<div className="text-xs text-muted-foreground">{s.frequency}</div></TableCell>
                         <TableCell>
-                          <Badge variant={s.active ? 'default' : 'secondary'}>{s.active ? 'Active' : 'Cancelled'}</Badge>
+                          <Badge variant={isLive(s) ? 'default' : 'secondary'}>{isLive(s) ? 'Active' : s.ezeepay_status === 'pending' ? 'Card not set up' : 'Inactive'}</Badge>
                           {s.failure_count > 0 && <div className="text-xs text-destructive mt-1">{s.failure_count} failed</div>}
                         </TableCell>
-                        <TableCell>{s.active ? fmtDate(s.next_run_date) : '—'}</TableCell>
+                        <TableCell>{isLive(s) ? fmtDate(s.next_run_date) : '—'}</TableCell>
                         <TableCell>{fmtDate(s.last_run_date)}</TableCell>
                         <TableCell>{fmtDate(s.created_at)}</TableCell>
                       </TableRow>
@@ -122,11 +123,11 @@ export default function AdminSubscribers() {
               <div className="space-y-5 text-sm">
                 <div className="grid grid-cols-2 gap-3">
                   <div><div className="text-muted-foreground">Phone</div>{selected.profile?.phone_number || '—'}</div>
-                  <div><div className="text-muted-foreground">Autopay status</div>{selected.active ? 'Active' : 'Cancelled'}</div>
+                  <div><div className="text-muted-foreground">Autopay status</div>{isLive(selected) ? 'Active' : selected.ezeepay_status === 'pending' ? 'Card not set up' : 'Inactive'}</div>
                   <div className="col-span-2"><div className="text-muted-foreground">Autopay address</div>{selected.location}, {selected.parish}</div>
                   <div><div className="text-muted-foreground">Service</div>{selected.title} · {selected.lawn_size || '—'}</div>
                   <div><div className="text-muted-foreground">Amount</div>{selected.custom_price != null ? `J$${Number(selected.custom_price).toLocaleString()}` : 'Standard'} / {selected.frequency}</div>
-                  <div><div className="text-muted-foreground">Next charge</div>{selected.active ? fmtDate(selected.next_run_date) : '—'}</div>
+                  <div><div className="text-muted-foreground">Next charge</div>{isLive(selected) ? fmtDate(selected.next_run_date) : '—'}</div>
                   <div><div className="text-muted-foreground">Signed up</div>{fmtDate(selected.created_at)}</div>
                 </div>
                 <div>

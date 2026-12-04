@@ -397,6 +397,7 @@ serve(async (req) => {
           .from('autopay_schedules')
           .update({
             ezeepay_status: 'active',
+            active: true,
             ezeepay_transaction_number: TransactionNumber,
           })
           .eq('id', scheduleId);
