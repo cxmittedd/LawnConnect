@@ -110,11 +110,11 @@ export function Navigation() {
 
   const navItems = user
     ? [
-        { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 0 },
+        ...(userRole === 'admin' ? [] : [{ path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, badge: 0 }]),
         ...(isCustomer ? [{ path: '/post-job', label: 'Post Job', icon: Plus, badge: 0 }] : []),
         ...(isProvider ? [{ path: '/browse-jobs', label: 'Browse Jobs', icon: Scissors, badge: 0 }] : []),
         ...(isProvider ? [{ path: '/calendar', label: 'Calendar', icon: CalendarDays, badge: 0 }] : []),
-        { path: '/my-jobs', label: 'My Jobs', icon: Briefcase, badge: unreadCount },
+        ...(userRole === 'admin' ? [] : [{ path: '/my-jobs', label: 'My Jobs', icon: Briefcase, badge: unreadCount }]),
         ...(isCustomer ? [{ path: '/invoices', label: 'Invoices', icon: Receipt, badge: 0 }] : []),
         ...(isCustomer ? [{ path: '/referrals', label: 'Refer & Earn', icon: Gift, badge: 0 }] : []),
         ...(isCustomer ? [{ path: '/autopay', label: 'Autopay', icon: RefreshCw, badge: 0 }] : []),

@@ -47,6 +47,10 @@ export default function Dashboard() {
         .single();
 
       if (profile) {
+        if (profile.user_role === 'admin') {
+          navigate('/admin/dashboard', { replace: true });
+          return;
+        }
         setUserRole(profile.user_role);
 
         if (profile.user_role === 'customer' || profile.user_role === 'both') {
