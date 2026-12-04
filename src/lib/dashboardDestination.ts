@@ -2,3 +2,7 @@
 export function dashboardDestination(isAdmin: boolean): string {
   return isAdmin ? '/admin/dashboard' : '/dashboard';
 }
+
+export function signInDestination(isAdmin: boolean, nextPath: string): string {
+  return nextPath === '/dashboard' ? dashboardDestination(isAdmin) : nextPath;
+}

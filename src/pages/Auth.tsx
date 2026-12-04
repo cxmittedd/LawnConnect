@@ -17,6 +17,8 @@ import { useMemo } from 'react';
 import { TERMS_VERSION } from './TermsOfService';
 import { PRIVACY_VERSION } from './PrivacyPolicy';
 import lawnConnectLogo from '@/assets/lawnconnect-logo.png';
+import { signInDestination } from '@/lib/dashboardDestination';
+import { withRequestTimeout } from '@/lib/requestTimeout';
 
 const signInSchema = z.object({
   email: z.string().trim().email({ message: 'Invalid email address' }),
@@ -164,9 +166,24 @@ export default function Auth() {
   const nextPath = /^\/[A-Za-z0-9\-\/]{0,80}$/.test(nextParam) ? nextParam : '/dashboard';
 
   useEffect(() => {
-    if (user) {
-      navigate(nextPath);
-    }
+    if (!user) return;
+    let cancelled = false;
+    const openAccount = async () => {
+      try {
+        const { data, error } = await withRequestTimeout(
+          supabase.from('user_roles').select('role')
+            .eq('user_id', user.id).eq('role', 'admin').maybeSingle(),
+          20000,
+        );
+        if (error) throw error;
+        if (!cancelled) navigate(signInDestination(Boolean(data), nextPath), { replace: true });
+      } catch {
+        // The dashboard can retry role lookup and shows an error instead of an empty screen.
+        if (!cancelled) navigate(nextPath, { replace: true });
+      }
+    };
+    void openAccount();
+    return () => { cancelled = true; };
   }, [user, navigate, nextPath]);
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -187,7 +204,7 @@ export default function Auth() {
       toast.error('Invalid email or password');
     } else {
       toast.success('Signed in successfully!');
-      navigate(nextPath);
+      // The session effect is the sole redirect owner; don't race it to /dashboard.
     }
   };
 
