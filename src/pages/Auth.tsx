@@ -236,7 +236,9 @@ export default function Auth() {
     if (error) {
       setLoading(false);
       // Give generic error messages to avoid revealing account status
-      if (error.message.includes('already registered') || error.message.includes('email not confirmed')) {
+      if ((error as any).status === 429 || (error as any).code === 'over_email_send_rate_limit') {
+        toast.error('We are getting a lot of sign-ups right now. Please wait a few minutes and try again.');
+      } else if (error.message.includes('already registered') || error.message.includes('email not confirmed')) {
         toast.error('Unable to create account. Please try again or use a different email.');
       } else {
         toast.error('Unable to create account. Please try again.');
