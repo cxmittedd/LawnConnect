@@ -14,6 +14,8 @@ import { ProviderWalkthrough } from '@/components/ProviderWalkthrough';
 import { useProviderVerification } from '@/hooks/useProviderVerification';
 import { useProviderBanking } from '@/hooks/useProviderBanking';
 import { DashboardGiveawayCard } from '@/components/DashboardGiveawayCard';
+import { dashboardDestination } from '@/lib/dashboardDestination';
+import { withRequestTimeout } from '@/lib/requestTimeout';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -27,6 +29,7 @@ export default function Dashboard() {
   });
   const [loading, setLoading] = useState(true);
   const [showWalkthrough, setShowWalkthrough] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const { pendingReviews, hasPendingReviews, refresh: refreshPendingReviews } = usePendingReviews();
   const { verificationStatus } = useProviderVerification();
   const { bankingStatus } = useProviderBanking();
@@ -38,19 +41,33 @@ export default function Dashboard() {
   const loadUserData = async () => {
     if (!user) return;
 
+    setLoading(true);
+    setLoadError(false);
     try {
+      // Resolve the admin destination independently of the editable profile role.
+      const { data: adminRole, error: roleError } = await withRequestTimeout(
+        supabase.from('user_roles').select('role')
+          .eq('user_id', user.id).eq('role', 'admin').maybeSingle(),
+        20000,
+      );
+      if (roleError) throw roleError;
+      if (adminRole) {
+        navigate(dashboardDestination(true), { replace: true });
+        return;
+      }
+
       // Get user profile to determine role
-      const { data: profile } = await supabase
+      const { data: profile, error: profileError } = await withRequestTimeout(supabase
         .from('profiles')
         .select('user_role')
         .eq('id', user.id)
-        .single();
+        .single(), 20000);
+
+      if (profileError || !profile || profile.user_role === 'admin') {
+        throw profileError || new Error('Unable to resolve dashboard role');
+      }
 
       if (profile) {
-        if (profile.user_role === 'admin') {
-          navigate('/admin/dashboard', { replace: true });
-          return;
-        }
         setUserRole(profile.user_role);
 
         if (profile.user_role === 'customer' || profile.user_role === 'both') {
@@ -90,6 +107,7 @@ export default function Dashboard() {
       }
     } catch (error) {
       console.error('Error loading stats:', error);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -106,6 +124,19 @@ export default function Dashboard() {
           </div>
         </div>
       </>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-page-gradient">
+        <Navigation />
+        <main className="container mx-auto px-4 py-8 space-y-4">
+          <h1 className="text-3xl font-bold text-foreground">Unable to load dashboard</h1>
+          <p className="text-muted-foreground">Please try again.</p>
+          <Button onClick={loadUserData}>Try again</Button>
+        </main>
+      </div>
     );
   }
 

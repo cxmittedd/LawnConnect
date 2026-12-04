@@ -41,6 +41,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { NotificationBell } from '@/components/NotificationBell';
+import { dashboardDestination } from '@/lib/dashboardDestination';
 
 export function Navigation() {
   const { user, signOut } = useAuth();
@@ -61,6 +62,7 @@ export function Navigation() {
       });
     } else {
       setUserRole(null);
+      setIsAdmin(false);
       setRoleLoading(false);
     }
   }, [user]);
@@ -132,7 +134,7 @@ export function Navigation() {
     <nav className="border-b border-border/60 bg-card/80 backdrop-blur-md supports-[backdrop-filter]:bg-card/70 sticky top-0 z-50 shadow-sm">
       <div className="container mx-auto px-4">
         <div className="flex h-20 items-center justify-between gap-4">
-          <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2 shrink-0">
+          <Link to={user ? dashboardDestination(isAdmin) : '/'} className="flex items-center gap-2 shrink-0">
             <img src={lawnConnectLogo} alt="LawnConnect" className="h-14 w-14 object-contain" />
             <span className="text-lg font-extrabold tracking-tight text-forest dark:text-foreground">Lawn<span className="text-primary">Connect</span></span>
           </Link>
