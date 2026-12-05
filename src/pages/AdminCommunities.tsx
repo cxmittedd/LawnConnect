@@ -23,6 +23,7 @@ const COMMUNITIES = [
   
   { value: 'castlewood', label: 'Castlewood' },
   { value: 'holland_estate', label: 'Holland Estate' },
+  { value: 'rhyne_park', label: 'Rhyne Park' },
 ] as const;
 
 interface Provider {

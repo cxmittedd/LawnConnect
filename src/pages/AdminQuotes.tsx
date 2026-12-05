@@ -24,6 +24,7 @@ const QUOTE_COMMUNITIES = [
   { value: 'stonebrook_manor', label: 'Stonebrook Manor' },
   { value: 'castlewood', label: 'Castlewood' },
   { value: 'holland_estate', label: 'Holland Estate' },
+  { value: 'rhyne_park', label: 'Rhyne Park' },
 ];
 import { Loader2, Plus, Copy, CheckCircle, Trash2, FileText } from 'lucide-react';
 

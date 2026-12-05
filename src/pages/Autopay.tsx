@@ -49,6 +49,7 @@ const COMMUNITIES: { value: string; label: string }[] = [
   { value: 'stonebrook_manor', label: 'Stonebrook Manor' },
   { value: 'castlewood', label: 'Castlewood' },
   { value: 'holland_estate', label: 'Holland Estate' },
+  { value: 'rhyne_park', label: 'Rhyne Park' },
 ];
 
 const communityLabel = (value: string) => COMMUNITIES.find(c => c.value === value)?.label || value;

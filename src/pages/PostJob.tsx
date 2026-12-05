@@ -189,6 +189,7 @@ export default function PostJob() {
       'Stonebrook Manor': 'stonebrook_manor',
       'Castlewood': 'castlewood',
       'Holland Estate': 'holland_estate',
+      'Rhyne Park': 'rhyne_park',
     };
 
     let resolvedLocation = preferences.location || '';
@@ -372,6 +373,7 @@ const handleProceedToPayment = async (e: React.FormEvent) => {
       stonebrook_manor: 'Stonebrook Manor',
       castlewood: 'Castlewood',
       holland_estate: 'Holland Estate',
+      rhyne_park: 'Rhyne Park',
     };
     const isCommunityJob = community && community !== 'none' && community !== '';
     const jobLocation = isCommunityJob
@@ -502,6 +504,7 @@ const handleProceedToPayment = async (e: React.FormEvent) => {
         stonebrook_manor: 'Stonebrook Manor',
         castlewood: 'Castlewood',
         holland_estate: 'Holland Estate',
+        rhyne_park: 'Rhyne Park',
       };
       const isCommunityForSave = community && community !== 'none' && community !== '';
       const savedLocation = isCommunityForSave
@@ -859,6 +862,7 @@ const handleProceedToPayment = async (e: React.FormEvent) => {
                       
                       <SelectItem value="castlewood">Castlewood</SelectItem>
                       <SelectItem value="holland_estate">Holland Estate</SelectItem>
+                      <SelectItem value="rhyne_park">Rhyne Park</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

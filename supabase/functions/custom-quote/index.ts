@@ -13,6 +13,7 @@ const COMMUNITY_LABELS: Record<string, string> = {
   stonebrook_manor: "Stonebrook Manor",
   castlewood: "Castlewood",
   holland_estate: "Holland Estate",
+  rhyne_park: "Rhyne Park",
 };
 // Match normal bookings: "<Community Label>, <address>"
 const jobLocation = (q: { community?: string | null; location: string }) => {

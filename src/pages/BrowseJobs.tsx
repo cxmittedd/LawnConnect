@@ -27,6 +27,7 @@ const COMMUNITY_LABELS: Record<string, string> = {
   
   castlewood: 'Castlewood',
   holland_estate: 'Holland Estate',
+  rhyne_park: 'Rhyne Park',
 };
 
 interface Job {
