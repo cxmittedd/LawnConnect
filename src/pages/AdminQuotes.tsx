@@ -80,7 +80,6 @@ const emptyForm = {
   description: '',
   customer_name: '',
   customer_phone: '',
-  preferred_date: '',
 };
 
 export default function AdminQuotes() {
@@ -119,11 +118,6 @@ export default function AdminQuotes() {
       toast.error('Parish and address are required');
       return;
     }
-    if (!form.preferred_date) {
-      toast.error('A preferred date is required');
-      return;
-    }
-
     setSaving(true);
     const { error } = await supabase.from('custom_quotes').insert([{
       token: generateToken(),
@@ -136,7 +130,7 @@ export default function AdminQuotes() {
       price,
       customer_name: form.customer_name.trim() || null,
       customer_phone: form.customer_phone.trim() || null,
-      preferred_date: form.preferred_date || null,
+      preferred_date: null,
       created_by: user.id,
     }]);
     setSaving(false);
@@ -332,15 +326,6 @@ export default function AdminQuotes() {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Preferred date (required — client can change it)</Label>
-                <Input
-                  type="date"
-                  min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
-                  value={form.preferred_date}
-                  onChange={(e) => setForm({ ...form, preferred_date: e.target.value })}
-                />
               </div>
               <div className="space-y-2">
                 <Label>Lawn size (optional)</Label>
