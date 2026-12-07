@@ -184,6 +184,7 @@ export default function PostJob() {
     // Detect community-formatted location: "<Community Label>, <Phase>, Lot <number>"
     const communityLabelToValue: Record<string, string> = {
       'Coral Springs Village': 'coral_spring',
+      'Coral Spring Estates': 'coral_spring_estates',
       'Florence Hall': 'florence_hall',
       'Stonebrook Vista': 'stonebrook_vista',
       'Stonebrook Manor': 'stonebrook_manor',
@@ -368,6 +369,7 @@ const handleProceedToPayment = async (e: React.FormEvent) => {
     // Build location string for community
     const communityLabels: Record<string, string> = {
       coral_spring: 'Coral Springs Village',
+      coral_spring_estates: 'Coral Spring Estates',
       florence_hall: 'Florence Hall',
       stonebrook_vista: 'Stonebrook Vista',
       stonebrook_manor: 'Stonebrook Manor',
@@ -499,6 +501,7 @@ const handleProceedToPayment = async (e: React.FormEvent) => {
       // Save preferences for next time
       const communityLabelsForSave: Record<string, string> = {
         coral_spring: 'Coral Springs Village',
+        coral_spring_estates: 'Coral Spring Estates',
         florence_hall: 'Florence Hall',
         stonebrook_vista: 'Stonebrook Vista',
         stonebrook_manor: 'Stonebrook Manor',
@@ -856,6 +859,7 @@ const handleProceedToPayment = async (e: React.FormEvent) => {
                     <SelectContent className="rounded-xl">
                       <SelectItem value="none">None</SelectItem>
                       <SelectItem value="coral_spring">Coral Springs Village</SelectItem>
+                      <SelectItem value="coral_spring_estates">Coral Spring Estates</SelectItem>
                       <SelectItem value="florence_hall">Florence Hall</SelectItem>
                       <SelectItem value="stonebrook_vista">Stonebrook Vista</SelectItem>
                       <SelectItem value="stonebrook_manor">Stonebrook Manor</SelectItem>

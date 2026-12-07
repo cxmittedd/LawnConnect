@@ -8,6 +8,7 @@ const corsHeaders = {
 
 const COMMUNITY_LABELS: Record<string, string> = {
   coral_spring: "Coral Springs Village",
+  coral_spring_estates: "Coral Spring Estates",
   florence_hall: "Florence Hall",
   stonebrook_vista: "Stonebrook Vista",
   stonebrook_manor: "Stonebrook Manor",

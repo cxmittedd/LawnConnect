@@ -19,6 +19,7 @@ import { safeToast } from '@/lib/errorHandler';
 import { toast } from 'sonner';
 const QUOTE_COMMUNITIES = [
   { value: 'coral_spring', label: 'Coral Springs Village' },
+  { value: 'coral_spring_estates', label: 'Coral Spring Estates' },
   { value: 'florence_hall', label: 'Florence Hall' },
   { value: 'stonebrook_vista', label: 'Stonebrook Vista' },
   { value: 'stonebrook_manor', label: 'Stonebrook Manor' },
