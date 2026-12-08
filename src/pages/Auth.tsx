@@ -238,6 +238,8 @@ export default function Auth() {
       // Give generic error messages to avoid revealing account status
       if ((error as any).status === 429 || (error as any).code === 'over_email_send_rate_limit') {
         toast.error('We are getting a lot of sign-ups right now. Please wait a few minutes and try again.');
+      } else if ((error as any).code === 'weak_password' || /weak|easy to guess|pwned/i.test(error.message)) {
+        toast.error('That password is too common and has appeared in known data leaks. Please choose a different, more unique password.', { duration: 10000 });
       } else if (error.message.includes('already registered') || error.message.includes('email not confirmed')) {
         toast.error('Unable to create account. Please try again or use a different email.');
       } else {
