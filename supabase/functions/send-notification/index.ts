@@ -673,7 +673,7 @@ serve(async (req: Request): Promise<Response> => {
 
     // Any value a user can influence is escaped before it reaches email markup,
     // so it can never become HTML in a recipient's inbox.
-    const jobTitle = escapeHtml(rawJobTitle);
+    let jobTitle = escapeHtml(rawJobTitle);
     const additionalData = rawAdditionalData
       ? Object.fromEntries(
           Object.entries(rawAdditionalData).map(([key, value]) => [
@@ -713,7 +713,7 @@ serve(async (req: Request): Promise<Response> => {
     if (!isServiceRoleCall && callerId) {
       const { data: job, error: jobError } = await supabase
         .from("job_requests")
-        .select("customer_id, accepted_provider_id")
+        .select("customer_id, accepted_provider_id, title, status")
         .eq("id", jobId)
         .single();
 
@@ -744,6 +744,28 @@ serve(async (req: Request): Promise<Response> => {
           { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
         );
       }
+
+      // A participant may only send the notices that match their role and the
+      // job's real state, and the title always comes from the stored job.
+      const allowed: Record<string, { by: "customer" | "provider"; to: "customer" | "provider"; statuses: string[] }> = {
+        job_confirmed: { by: "provider", to: "customer", statuses: ["accepted", "in_progress"] },
+        completion_confirmation_needed: { by: "provider", to: "customer", statuses: ["pending_completion"] },
+        late_completion_apology: { by: "provider", to: "customer", statuses: ["pending_completion"] },
+        late_completion_warning: { by: "provider", to: "provider", statuses: ["pending_completion"] },
+        dispute_response: { by: "provider", to: "customer", statuses: ["disputed", "pending_completion"] },
+        review_received: { by: "customer", to: "provider", statuses: ["completed"] },
+      };
+      const rule = allowed[type];
+      const callerRole = isProvider ? "provider" : "customer";
+      const expectedRecipient = rule?.to === "customer" ? job.customer_id : job.accepted_provider_id;
+      if (!rule || rule.by !== callerRole || recipientId !== expectedRecipient || !rule.statuses.includes(job.status ?? "")) {
+        console.error(`Notification ${type} is not allowed for this caller or job state`);
+        return new Response(
+          JSON.stringify({ error: "Forbidden - notification not allowed for this job" }),
+          { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+      jobTitle = escapeHtml(String(job.title ?? "").slice(0, 200));
     }
 
     // Get user email from auth.users via admin API

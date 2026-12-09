@@ -1,3 +1,4 @@
+import { csvCell } from '@/lib/csv';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -196,7 +197,7 @@ export function PayPeriodEarnings() {
       `Pay Period: ${currentPeriod ? format(currentPeriod.startDate, 'MMM d, yyyy') + ' - ' + format(currentPeriod.endDate, 'MMM d, yyyy') : ''}`,
       '',
       headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(',')),
+      ...rows.map(row => row.map(csvCell).join(',')),
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

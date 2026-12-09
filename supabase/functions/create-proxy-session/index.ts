@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { escapeHtml } from "../_shared/lawn-pricing.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,6 +33,11 @@ async function sendSecureCallNotification(
     const jobUrl = `${appUrl}/job/${jobId}`;
     const logoUrl = "https://connectlawn.com/pwa-512x512.png";
     const currentYear = new Date().getFullYear();
+
+    // Customer-written text is trimmed and escaped so it can never act as markup
+    const plainTitle = String(jobTitle ?? "").replace(/[\u0000-\u001F\u007F]+/g, " ").trim().slice(0, 80) || "your job";
+    const safeTitle = escapeHtml(plainTitle);
+    const safeEnabledBy = escapeHtml(String(enabledByName ?? "").replace(/[\u0000-\u001F\u007F]+/g, " ").trim().slice(0, 80));
 
     const html = `
       <!DOCTYPE html>
@@ -71,10 +77,10 @@ async function sendSecureCallNotification(
                       Secure calling has been enabled for the following job:
                     </p>
                     <div style="background: #f0fdf4; padding: 16px 20px; border-radius: 10px; border-left: 4px solid #16a34a; margin-bottom: 16px;">
-                      <p style="margin: 0; font-size: 18px; font-weight: 600; color: #166534;">${jobTitle}</p>
+                      <p style="margin: 0; font-size: 18px; font-weight: 600; color: #166534;">${safeTitle}</p>
                     </div>
                     <p style="margin: 0 0 8px 0; font-size: 14px; color: #52525b;">
-                      <strong>Enabled by:</strong> ${enabledByName}
+                      <strong>Enabled by:</strong> ${safeEnabledBy}
                     </p>
                     <div style="background: #eff6ff; padding: 16px 20px; border-radius: 10px; margin-bottom: 16px;">
                       <p style="margin: 0 0 8px 0; font-size: 14px; color: #1e40af; font-weight: 600;">
@@ -144,11 +150,11 @@ async function sendSecureCallNotification(
     await resend.emails.send({
       from: "LawnConnect <onboarding@resend.dev>",
       to: [recipientEmail],
-      subject: `Secure Calling Enabled for "${jobTitle}"`,
+      subject: `Secure Calling Enabled for "${plainTitle}"`,
       html,
     });
 
-    console.log(`Secure call notification sent to ${recipientEmail}`);
+    console.log("Secure call notification sent");
   } catch (error) {
     console.error("Error sending secure call notification:", error);
   }

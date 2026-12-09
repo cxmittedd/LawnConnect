@@ -228,7 +228,6 @@ serve(async (req) => {
     // Parse the webhook payload from EzeePay
     const rawBody = await req.text();
     console.log(`[${webhookId}] Raw body length: ${rawBody.length} chars`);
-    console.log(`[${webhookId}] Raw body preview: ${rawBody.substring(0, 500)}...`);
     
     let payload: Record<string, string> = {};
     let parseMethod = 'unknown';
@@ -272,7 +271,6 @@ serve(async (req) => {
 
     console.log(`[${webhookId}] Parse method: ${parseMethod}`);
     console.log(`[${webhookId}] Payload keys: ${Object.keys(payload).join(', ')}`);
-    console.log(`[${webhookId}] Full payload:`, JSON.stringify(payload, null, 2));
 
     // EzeePay sends CustomOrderId, not order_id
     const {
@@ -315,6 +313,9 @@ serve(async (req) => {
 
       // Extract schedule_id from order_id (format: autopay-{schedule_id})
       if (cancelOrderId.startsWith('autopay-')) {
+        // Only EzeePay holds the signed notification URL for this schedule
+        const cancelAuthFailure = await assertTrustedCallback(cancelOrderId);
+        if (cancelAuthFailure) return cancelAuthFailure;
         const scheduleId = cancelOrderId.substring(8);
         const { error: cancelUpdateError } = await supabase
           .from('autopay_schedules')

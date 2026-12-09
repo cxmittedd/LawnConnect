@@ -117,11 +117,11 @@ async function sendPayoutNotification(
     });
 
     if (error) {
-      console.error(`Error sending payout email to ${providerEmail}:`, error);
+      console.error("Error sending payout email:", error);
       return false;
     }
 
-    console.log(`Payout notification sent to ${providerEmail}`);
+    console.log("Payout notification sent");
     return true;
   } catch (err) {
     console.error(`Exception sending payout email:`, err);

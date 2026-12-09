@@ -51,7 +51,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const { name, email, subject, message }: ContactEmailRequest = await req.json();
 
-    console.log("Received contact email request:", { name: name?.substring(0, 20), email: email?.substring(0, 20) });
+    console.log("Received contact email request");
 
     // Validate inputs
     if (!name || !email || !subject || !message) {

@@ -192,7 +192,7 @@ serve(async (req) => {
     const targetPhoneE164 = formatE164(targetProfile.phone_number);
     const proxyCallerIdE164 = proxyCallerId ? formatE164(proxyCallerId) : undefined;
 
-    console.log("Forwarding call to:", targetPhoneE164, "callerId:", proxyCallerIdE164);
+    console.log("Forwarding call to the other job participant");
 
     // For calls, forward to the target
     if (callSid) {

@@ -471,15 +471,8 @@ export function JobCompletionCard({
 
       if (error) throw error;
 
-      // If there was an active dispute, resolve it
+      // An open dispute is closed by the database when completion is re-submitted
       if (activeDispute) {
-        await supabase
-          .from("job_disputes")
-          .update({
-            status: "resolved",
-            resolved_at: new Date().toISOString(),
-          })
-          .eq("id", activeDispute.id);
         setActiveDispute(null);
       }
 

@@ -78,6 +78,13 @@
       "when": 1796380658537,
       "tag": "0010_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796811906995,
+      "tag": "0011_harden_status_fields_and_role_checks",
+      "breakpoints": true
     }
   ]
 }

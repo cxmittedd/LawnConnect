@@ -178,7 +178,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Validate email format
     if (!isValidEmail(data.email)) {
-      console.error("Invalid email format:", data.email);
+      console.error("Invalid email format");
       return new Response(
         JSON.stringify({ error: 'Invalid email format' }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -202,7 +202,7 @@ const handler = async (req: Request): Promise<Response> => {
       return unauthorized();
     }
 
-    console.log("Sending welcome email to:", data.email);
+    console.log("Sending welcome email");
 
     const htmlContent = createWelcomeEmail({
       ...data,

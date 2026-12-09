@@ -56,6 +56,11 @@ serve(async (req) => {
       return json({ success: false, error: "This quote link is not valid" }, 404);
     }
 
+    // A cancelled quote is revoked: its details are no longer shown to link holders.
+    if (quote.status === "cancelled") {
+      return json({ success: false, error: "This quote is no longer available" }, 410);
+    }
+
     const publicQuote = {
       title: quote.title,
       description: quote.description,
