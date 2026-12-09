@@ -181,6 +181,7 @@ serve(async (req) => {
         'site': site,
       },
       body: formData.toString(),
+      signal: AbortSignal.timeout(15_000),
     });
 
     const apiDuration = Date.now() - apiStartTime;
@@ -225,7 +226,10 @@ serve(async (req) => {
 
   } catch (error) {
     const totalDuration = Date.now() - startTime;
-    console.error(`[${requestId}] FAILED: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    const errorMessage = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')
+      ? 'The payment provider is taking too long to respond. Please try again in a moment.'
+      : error instanceof Error ? error.message : 'Payment initialization failed';
+    console.error(`[${requestId}] FAILED: ${errorMessage}`);
     console.error(`[${requestId}] Stack:`, error instanceof Error ? error.stack : 'N/A');
     console.log(`[${requestId}] Total processing time: ${totalDuration}ms`);
     console.log(`[${requestId}] ========== EZEEPAY TOKEN REQUEST END (ERROR) ==========`);
@@ -233,7 +237,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: false, 
-        error: error instanceof Error ? error.message : 'Payment initialization failed' 
+        error: errorMessage
       }),
       { 
         status: 400, 

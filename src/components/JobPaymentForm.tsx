@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { safeToast } from '@/lib/errorHandler';
 import { toast } from 'sonner';
 import { useAuth } from '@/lib/auth';
+import { withRequestTimeout } from '@/lib/requestTimeout';
 
 interface AppliedCoupon {
   id: string;
@@ -204,22 +205,33 @@ export function JobPaymentForm({
     try {
       const originUrl = window.location.origin;
       
-      const { data, error } = await supabase.functions.invoke('ezeepay-create-token', {
-        body: {
-          amount: amount,
-          order_id: jobId,
-          customer_email: customerEmail,
-          customer_name: customerName,
-          description: `Payment for ${jobTitle}`,
-          origin_url: originUrl,
-          return_path: returnPath,
-        }
-      });
+      const { data, error } = await withRequestTimeout(
+        supabase.functions.invoke('ezeepay-create-token', {
+          body: {
+            amount: amount,
+            order_id: jobId,
+            customer_email: customerEmail,
+            customer_name: customerName,
+            description: `Payment for ${jobTitle}`,
+            origin_url: originUrl,
+            return_path: returnPath,
+          }
+        }),
+        25_000,
+      );
 
-      if (error) throw error;
+      if (error) {
+        let message = data?.error as string | undefined;
+        try {
+          const response = (error as unknown as { context?: Response }).context;
+          const body = await response?.json();
+          message = body?.error || message;
+        } catch { /* use the available error message */ }
+        throw new Error(message || 'Payment setup failed. Please try again.');
+      }
 
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to initialize payment');
+      if (!data?.success) {
+        throw new Error(data?.error || 'Failed to initialize payment');
       }
 
       setPaymentUrl(data.payment_url);

@@ -23,6 +23,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useCustomerPreferences } from '@/hooks/useCustomerPreferences';
 import { toast } from 'sonner';
 import { getCommunityParish } from '@/lib/communityParish';
+import { withRequestTimeout } from '@/lib/requestTimeout';
 import { RefreshCw, CalendarClock, Trash2, CreditCard, Wand2, X, ArrowRight, Loader2 } from 'lucide-react';
 
 const JAMAICA_PARISHES = [
@@ -273,22 +274,25 @@ export default function Autopay() {
     }
 
     // 2. Create EzeePay subscription + get checkout token
-    const { data: subResult, error: subError } = await supabase.functions.invoke('ezeepay-create-subscription', {
-      body: {
-        schedule_id: schedule.id,
-        amount: estimated,
-        customer_email: user!.email,
-        customer_name: '',
-        description: `${form.title} - ${jobLocation}`,
-        origin_url: window.location.origin,
-      },
-    });
+    const { data: subResult, error: subError } = await withRequestTimeout(
+      supabase.functions.invoke('ezeepay-create-subscription', {
+        body: {
+          schedule_id: schedule.id,
+          amount: estimated,
+          customer_email: user!.email,
+          customer_name: '',
+          description: `${form.title} - ${jobLocation}`,
+          origin_url: window.location.origin,
+        },
+      }),
+      40_000,
+    ).catch((error) => ({ data: null, error }));
 
     if (subError || !subResult?.success) {
       // Clean up the schedule if subscription creation failed
       await supabase.from('autopay_schedules').delete().eq('id', schedule.id);
       setSaving(false);
-      let message = subResult?.error as string | undefined;
+      let message = (subResult?.error || (subError instanceof Error ? subError.message : undefined)) as string | undefined;
       if (!message && subError) {
         try {
           const ctx = (subError as unknown as { context?: Response }).context;

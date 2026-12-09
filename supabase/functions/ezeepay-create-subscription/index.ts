@@ -125,6 +125,7 @@ serve(async (req) => {
         "site": site,
       },
       body: subFormData.toString(),
+      signal: AbortSignal.timeout(15_000),
     });
 
     const subData = await subResponse.json();
@@ -155,6 +156,7 @@ serve(async (req) => {
         "site": site,
       },
       body: tokenFormData.toString(),
+      signal: AbortSignal.timeout(15_000),
     });
 
     const tokenData = await tokenResponse.json();
@@ -198,11 +200,14 @@ serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
-    console.error(`[create-subscription] FAILED: ${error instanceof Error ? error.message : error}`);
+    const errorMessage = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")
+      ? "The payment provider is taking too long to respond. Please try again in a moment."
+      : error instanceof Error ? error.message : "Unknown error";
+    console.error(`[create-subscription] FAILED: ${errorMessage}`);
     return new Response(
       JSON.stringify({
         success: false,
-        error: error instanceof Error ? error.message : "Unknown error",
+        error: errorMessage,
       }),
       { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
