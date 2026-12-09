@@ -366,6 +366,12 @@ export default function Auth() {
             </TabsList>
             
             <TabsContent value="signin">
+              <div className="mt-5 rounded-xl bg-muted/50 p-4 text-center">
+                <h2 className="text-lg font-semibold text-foreground">Already have an account?</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Welcome back! Sign in to manage your bookings and account.
+                </p>
+              </div>
               <form onSubmit={handleSignIn} className="space-y-4 mt-4">
                 <div className="space-y-2">
                   <Label htmlFor="signin-email">Email</Label>
@@ -403,6 +409,12 @@ export default function Auth() {
             </TabsContent>
             
             <TabsContent value="signup">
+              <div className="mt-5 rounded-xl bg-primary/5 p-4 text-center">
+                <h2 className="text-lg font-semibold text-foreground">New to LawnConnect?</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Create an account to book lawn care or offer your services as a provider.
+                </p>
+              </div>
               <form onSubmit={handleSignUp} className="space-y-4 mt-4">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
