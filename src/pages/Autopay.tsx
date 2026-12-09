@@ -22,6 +22,7 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { useCustomerPreferences } from '@/hooks/useCustomerPreferences';
 import { toast } from 'sonner';
+import { getCommunityParish } from '@/lib/communityParish';
 import { RefreshCw, CalendarClock, Trash2, CreditCard, Wand2, X, ArrowRight, Loader2 } from 'lucide-react';
 
 const JAMAICA_PARISHES = [
@@ -167,7 +168,7 @@ export default function Autopay() {
         matchedPhase = `Phase ${phaseStr.trim().slice(-1)}`;
         matchedLot = lot;
         resolvedLocation = '';
-        resolvedParish = 'Trelawny';
+        resolvedParish = getCommunityParish(commValue);
       }
     }
 
@@ -469,7 +470,7 @@ export default function Autopay() {
                     onValueChange={(value) => {
                       setCommunity(value);
                       if (value !== 'none' && value !== '') {
-                        setForm(prev => ({ ...prev, parish: 'Trelawny' }));
+                        setForm(prev => ({ ...prev, parish: getCommunityParish(value) }));
                       } else {
                         setLotNumber('');
                         setPhase('');

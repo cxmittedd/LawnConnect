@@ -30,6 +30,7 @@ import {
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { getCommunityParish } from '@/lib/communityParish';
 
 
 const JAMAICA_PARISHES = [
@@ -212,7 +213,7 @@ export default function PostJob() {
         matchedPhase = `Phase ${phaseNum}`;
         matchedLot = lot;
         resolvedLocation = '';
-        resolvedParish = 'Trelawny';
+        resolvedParish = getCommunityParish(commValue);
       }
     }
 
@@ -846,7 +847,7 @@ const handleProceedToPayment = async (e: React.FormEvent) => {
                     onValueChange={(value) => {
                       setCommunity(value);
                       if (value !== 'none' && value !== '') {
-                        setFormData(prev => ({ ...prev, parish: 'Trelawny' }));
+                        setFormData(prev => ({ ...prev, parish: getCommunityParish(value) }));
                       } else {
                         setLotNumber('');
                         setPhase('');
