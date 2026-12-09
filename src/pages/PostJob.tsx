@@ -73,7 +73,7 @@ const getMinOffer = (lawnSize: string): number => {
 };
 
 const createJobSchema = (minOffer: number) => z.object({
-  title: z.string().trim().min(1, 'Title is required').max(200),
+  title: z.string().trim().min(1, 'Job type is required').max(200),
   description: z.string().trim().max(1000).optional(),
   location: z.string().trim().max(300).optional(),
   parish: z.string().min(1, 'Parish is required'),
